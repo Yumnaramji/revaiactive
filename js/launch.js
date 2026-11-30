@@ -10,7 +10,7 @@
     launch: '2026-12-02T17:00:00+03:00',   // Wed 2 Dec 2026, 17:00 Nairobi (Yumna, 30 Nov; was Thu 3 Dec 10:00). The +03:00 makes it right in every visitor's time zone.
     launchLabel: 'Wednesday 2 December',
     popup: true,               // welcome pop-up on / off
-    bar: true,                 // countdown bar on / off. Back ON 30 Nov (Yumna); it was off 24-30 Nov
+    bar: false,                 // countdown bar on / off. OFF again 30 Nov 13:05 (Yumna: "remove countdown"); it was on for about 10 minutes. To bring it back: true + bump ?v=
     barStyle: 'header',        // 'header' = four squares inside the white header, no bar (Yumna, 19 Nov) · 'band' = black bar, the timer drifts sideways · 'classic' = black bar, one still timer
     shopUrl: '/collections.html',
     ctaText: 'Shop now',
