@@ -7,10 +7,10 @@
   'use strict';
 
   var CONFIG = {
-    launch: '2026-12-03T10:00:00+03:00',   // Thu 3 Dec 2026, 10:00 Nairobi (Yumna, 24 Nov; was Fri 27 Nov). The +03:00 makes it right in every visitor's time zone.
-    launchLabel: 'Thursday 3 December',
+    launch: '2026-12-02T17:00:00+03:00',   // Wed 2 Dec 2026, 17:00 Nairobi (Yumna, 30 Nov; was Thu 3 Dec 10:00). The +03:00 makes it right in every visitor's time zone.
+    launchLabel: 'Wednesday 2 December',
     popup: true,               // welcome pop-up on / off
-    bar: false,                // countdown bar on / off. OFF since 24 Nov (Yumna): people thought pre-orders were not open yet
+    bar: true,                 // countdown bar on / off. Back ON 30 Nov (Yumna); it was off 24-30 Nov
     barStyle: 'header',        // 'header' = four squares inside the white header, no bar (Yumna, 19 Nov) · 'band' = black bar, the timer drifts sideways · 'classic' = black bar, one still timer
     shopUrl: '/collections.html',
     ctaText: 'Shop now',
@@ -176,7 +176,7 @@
     window.addEventListener('resize', place);
     place();
   }
-  var ariaWhen = 'Countdown to ' + CONFIG.launchLabel + ', 10:00 Nairobi time';
+  var ariaWhen = 'Countdown to ' + CONFIG.launchLabel + ', 5 pm Nairobi time';
 
   /* ---------- top bar ---------- */
   var bar = null;
