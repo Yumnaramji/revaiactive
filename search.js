@@ -14,7 +14,7 @@
     {id:'tshirt-m',            name:"Men's T-Shirt",       cat:'Men',            price:'KES 4,200'},
     {id:'quarter-zip-m',       name:"Men's Quarter Zip",            cat:'Men',            price:'KES 5,600'},
     {id:'shorts-m',            name:"Men's Shorts",        cat:'Men',            price:'KES 5,950'},
-    {id:'training-pants-m',  name:"Training Pants",       cat:'Men',            price:'KES 6,600'},
+    {id:'training-pants-m',  name:"Men's Training Pants",       cat:'Men',            price:'KES 6,600'},
     {id:'ankle-socks',         name:"Ankle Socks",                  cat:'Accessories',      price:'KES 550'},
     {id:'lifestyle-cap',       name:"Lifestyle Cap",                cat:'Accessories',      price:'KES 2,950'},
     {id:'gym-bag',             name:"Gym Bag",                      cat:'Accessories',      price:'KES 7,550'},
