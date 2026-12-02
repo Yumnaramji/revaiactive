@@ -17,7 +17,7 @@
     {id:'training-pants-m',  name:"Men's Training Pants",       cat:'Men',            price:'KES 6,600'},
     {id:'ankle-socks',         name:"Ankle Socks",                  cat:'Accessories',      price:'KES 550'},
     {id:'lifestyle-cap',       name:"Lifestyle Cap",                cat:'Accessories',      price:'KES 2,950'},
-    {id:'gym-bag',             name:"Gym Bag",                      cat:'Accessories',      price:'KES 7,550'},
+    {id:'gym-bag',             name:"Gym Bag",                      cat:'Accessories',      price:'KES 7,650'},
   ];
 
   const PAGES = [

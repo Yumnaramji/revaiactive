@@ -23,7 +23,7 @@
     'training-pants-m':   { name: "Men's Training Pants",    gender: "Men's",   price: 6600, sizes: ['S','M','L','XL','XXL'] },
     'ankle-socks':      { name: 'Ankle Socks',             gender: 'Unisex',  price: 550,  sizes: ['S/M','L/XL'] },
     'lifestyle-cap':      { name: 'Lifestyle Cap',           gender: 'Unisex',  price: 2950, sizes: ['One Size'] },
-    'gym-bag':            { name: 'Gym Bag',                 gender: 'Unisex',  price: 7550, sizes: ['One Size'] }
+    'gym-bag':            { name: 'Gym Bag',                 gender: 'Unisex',  price: 7650, sizes: ['One Size'] }
   };
 
   // Curated complement POOLS — each cart item draws from a pool of 5-6 candidates.
