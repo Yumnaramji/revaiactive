@@ -596,3 +596,19 @@ body:not(.nav-over-hero) #nav { backdrop-filter: none !important; -webkit-backdr
   a[href="fit-guide.html"].text-xs, a[href="forgot-password.html"] { display: inline-block; padding: 14px 0; margin: -14px 0; }
   #gender-filter-pills .filter-pill, button.pill { min-height: 44px; }
 }
+
+/* 16. Header over a dark band (2 Dec 2026, Yumna: on the account page the icons were "getting lost in the black").
+   js/mobile-fix.js blend() copies the colour under the bar and adds #nav.nav-on-dark when that colour is dark,
+   so the logo, links and icons turn white and the bag count turns white with a black number. The Shop dropdown
+   keeps its own white panel, so its links stay dark. */
+#nav.nav-on-dark a,
+#nav.nav-on-dark button { color: #fff; }
+#nav.nav-on-dark .text-black { color: #fff !important; }
+#nav.nav-on-dark .text-gray-500 { color: rgba(255, 255, 255, 0.8) !important; }
+#nav.nav-on-dark .rv-lock img { filter: invert(1); }
+#nav.nav-on-dark a[style*="background"] { background: rgba(255, 255, 255, 0.12) !important; }
+#nav.nav-on-dark .hover\:bg-gray-100:hover { background: rgba(255, 255, 255, 0.14) !important; }
+#nav.nav-on-dark #cart-badge,
+#nav.nav-on-dark #m-cart-badge { background: #fff !important; color: #0a0a0a !important; }
+#nav.nav-on-dark #shop-dropdown-menu a { color: #374151 !important; }
+#nav.nav-on-dark #shop-dropdown-menu a:hover { color: #0a0a0a !important; }
