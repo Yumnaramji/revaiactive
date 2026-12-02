@@ -98,6 +98,7 @@
     function blend(past) {
       if ((document.body.classList.contains('nav-over-hero') || document.body.hasAttribute('data-nav-clear')) && !past) {
         nav.style.removeProperty('background-color');
+        nav.classList.remove('nav-on-dark'); lastBlend = null;
         return;
       }
       var y = nav.offsetHeight + 1, x = Math.round(window.innerWidth / 2);
@@ -110,7 +111,17 @@
         under = e; break;
       }
       var col = solidBg(under);
-      if (col !== lastBlend) { lastBlend = col; nav.style.setProperty('background-color', col, 'important'); }
+      if (col !== lastBlend) {
+        lastBlend = col; nav.style.setProperty('background-color', col, 'important');
+        // On a dark colour (the black band on the account page) the logo, links and icons turn white:
+        // css/mobile-fix.css section 16 (2 Dec 2026, Yumna: the icons were "getting lost in the black").
+        nav.classList.toggle('nav-on-dark', isDark(col));
+      }
+    }
+    function isDark(c) {
+      var m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/.exec(c || '');
+      if (!m || (m[4] !== undefined && +m[4] < 0.5)) return false;
+      return 0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3] < 128;
     }
     var lastBlend = null, lastBlendAt = 0;
     // Scrolling: sample the colour at most every 120ms (30 Oct 2026, "scrolling is slow"); elementsFromPoint forces layout.
@@ -153,6 +164,15 @@
       }
     }, { passive: true });
     window.addEventListener('resize', function () { blend(window.pageYOffset > threshold()); });
+    // Content that appears after load (the account page shows its black band once your details arrive)
+    // changes the page height; sample the colour under the bar again when that happens.
+    if (window.ResizeObserver) {
+      var reblend = 0;
+      new ResizeObserver(function () {
+        if (reblend) return;
+        reblend = window.requestAnimationFrame(function () { reblend = 0; blend(window.pageYOffset > threshold()); });
+      }).observe(document.body);
+    }
     window.addEventListener('load', function () { blend(window.pageYOffset > threshold()); });
 
     update();
