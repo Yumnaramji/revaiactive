@@ -169,7 +169,7 @@
           <svg width="40" height="40" fill="none" stroke="#d1d5db" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
           <p style="font-size:15px;font-weight:600;color:#374151;margin:0">Your bag is empty</p>
           <p style="font-size:13px;color:#9ca3af;margin:0">Add something to get started</p>
-          <button onclick="window.REVAI_CART.closeDrawer()" style="margin-top:8px;padding:10px 24px;background:#000;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.02em">Continue Shopping</button>
+          <button onclick="window.REVAI_CART.continueShopping()" style="margin-top:8px;padding:10px 24px;background:#000;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.02em">Continue Shopping</button>
         </div>`;
       footerEl.innerHTML = '';
       const upsellEl0 = document.getElementById('revai-cart-upsells');
@@ -210,7 +210,7 @@
       </div>
       <p style="font-size:12px;color:#9ca3af;margin:0 0 14px">Delivery KES 200–400 depending on your area. Pickup is free. Taxes included</p>
       <button id="revai-checkout-btn" onclick="window.REVAI_CART.checkout()" style="width:100%;padding:14px;background:#000;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.02em;margin-bottom:10px">Checkout</button>
-      <button onclick="window.REVAI_CART.closeDrawer()" style="width:100%;padding:12px;background:transparent;color:#374151;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer">Continue Shopping</button>
+      <button onclick="window.REVAI_CART.continueShopping()" style="width:100%;padding:12px;background:transparent;color:#374151;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer">Continue Shopping</button>
       <a href="cart.html" style="display:block;text-align:center;margin-top:12px;font-size:13px;font-weight:500;color:#0a0a0a;text-decoration:underline;text-underline-offset:3px">View full bag</a>
     `;
 
@@ -394,10 +394,18 @@
     document.body.style.overflow = '';
   }
 
+  // "Continue Shopping": close the bag and take the shopper to Shop All.
+  // On Shop All itself the bag just closes, so any filter the shopper chose stays.
+  function continueShopping() {
+    closeDrawer();
+    if (!location.pathname.endsWith('/collections.html')) location.href = '/collections.html';
+  }
+
   // ── Public API ────────────────────────────────────────────────────────────────
   window.REVAI_CART = {
     openDrawer,
     closeDrawer,
+    continueShopping,
 
     add({ id, name, price, size, image }) {
       const cart = load();
