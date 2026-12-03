@@ -8,6 +8,22 @@
   const STORAGE_KEY = 'revai_cart_v1';
   console.log('[REVAI] cart-drawer.js v3 loaded — WooCommerce checkout');
 
+  // ── Empty the bag after an order ────────────────────────────────────────────
+  // The bag lives in this site's own storage, which the shop can't reach. When an
+  // order is placed, the shop leaves a short cookie on .revaiactive.com
+  // ("revai_bag_done", plugin 1.7.13.55); seeing it here empties the bag once.
+  function emptyBagIfOrdered() {
+    try {
+      if (!/(?:^|;\s*)revai_bag_done=/.test(document.cookie)) return false;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('revai_shop_cart_ready_v1');
+      document.cookie = 'revai_bag_done=; Max-Age=0; Path=/; Domain=.revaiactive.com; Secure; SameSite=Lax';
+      document.cookie = 'revai_bag_done=; Max-Age=0; Path=/';
+      return true;
+    } catch (e) { return false; }
+  }
+  emptyBagIfOrdered();
+
   // ── Catalog (minimal — only what upsell cards need) ──────────────────────────
   // Mirrors PRODUCTS in product.html. Keep in sync if product names/prices change.
   const CATALOG = {
@@ -555,10 +571,19 @@
   document.addEventListener('DOMContentLoaded', updateBadge);
   updateBadge();
 
+  // A tab left open during checkout: empty it when the shopper comes back to it.
+  function bagCheckOnReturn() {
+    if (!emptyBagIfOrdered()) return;
+    updateBadge();
+    if (document.getElementById('revai-cart-drawer')) renderDrawer();
+  }
+  document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') bagCheckOnReturn(); });
+
   // Coming back from the checkout with the back button restores this page as it was
   // left: put the Checkout button back and get the head start ready again.
   window.addEventListener('pageshow', function(e) {
     if (!e.persisted) return;
+    bagCheckOnReturn();
     const btn = document.getElementById('revai-checkout-btn') || document.getElementById('cart-page-checkout');
     if (btn) { btn.textContent = 'Checkout'; btn.disabled = false; }
     updateBadge();
