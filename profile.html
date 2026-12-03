@@ -282,6 +282,17 @@
               <input id="d-phone" type="tel" placeholder="+254 700 000000">
             </div>
 
+            <!-- News and offers (3 Dec 2026): shown only to customers not on the shop's Mailing list.
+                 Ticked + Save Changes adds them as confirmed, then the box is gone for good.
+                 Leaving is by the unsubscribe link in the emails. -->
+            <label id="ml-box" for="d-ml" style="display:none;align-items:flex-start;gap:12px;padding:18px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;cursor:pointer;transition:opacity .4s">
+              <input id="d-ml" type="checkbox" style="width:18px;height:18px;margin-top:2px;accent-color:#000;cursor:pointer;flex-shrink:0">
+              <span>
+                <span style="display:block;font-size:14px;font-weight:600">News and offers</span>
+                <span style="display:block;font-size:13px;color:#6b7280;margin-top:4px">New drops, early access and discounts, by email.</span>
+              </span>
+            </label>
+
             <p id="details-error" style="display:none;font-size:13px;color:#dc2626;padding:10px 14px;background:#fef2f2;border-radius:8px"></p>
             <p id="details-saved-msg" style="display:none;font-size:13px;color:#16a34a;padding:10px 14px;background:#f0fdf4;border-radius:8px"></p>
 
@@ -357,6 +368,7 @@
 
   // The settings form is only filled from the server while the customer hasn't typed in it.
   let formTouched = false;
+  let mlJoined = false;   // set once the News and offers box has been saved
   document.getElementById('details-form').addEventListener('input', function(){ formTouched = true; });
 
   function render(customer){
@@ -388,6 +400,11 @@
         document.getElementById('d-email').value = customer.email     || '';
         document.getElementById('d-phone').value = customer.phone     || '';
       }
+
+      // News and offers box: only for customers the shop says are not on the Mailing list
+      // ('' = not on it; 'confirmed' / 'unsubscribed' or no answer = keep it hidden).
+      const mlBox = document.getElementById('ml-box');
+      if(mlBox) mlBox.style.display = (!mlJoined && customer.mailingList === '') ? 'flex' : 'none';
 
       // Reveal
       document.getElementById('view-loading').style.display = 'none';
@@ -432,9 +449,17 @@
       email:     document.getElementById('d-email').value.trim(),
       phone:     document.getElementById('d-phone').value.trim() || null
     };
+    const mlBox = document.getElementById('ml-box');
+    const mlTicked = mlBox && mlBox.style.display !== 'none' && document.getElementById('d-ml').checked;
+    if(mlTicked) updates.acceptsMarketing = true;
 
     try {
       await REVAI_CUSTOMER.updateCustomer(updates);
+      if(mlTicked){
+        mlJoined = true;
+        mlBox.style.opacity = '0';
+        setTimeout(()=>{ mlBox.style.display = 'none'; mlBox.style.opacity = ''; }, 400);
+      }
       msg.textContent = '✓ Changes saved successfully';
       msg.style.display = '';
       setTimeout(()=>{ msg.style.display='none'; }, 3500);
