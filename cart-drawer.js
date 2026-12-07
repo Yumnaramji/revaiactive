@@ -121,6 +121,20 @@
   function save(cart) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
   }
+  // The bag keeps each item's name and price from when it was added. Bring them up to today's (7 Dec 2026),
+  // so a bag saved on an account never shows an old price the shop would not charge.
+  function freshenBag() {
+    try {
+      const cart = load(); let changed = false;
+      cart.forEach(function (i) {
+        const c = CATALOG[i.id];
+        if (!c) return;
+        if (i.price !== c.price) { i.price = c.price; changed = true; }
+      });
+      if (changed) save(cart);
+    } catch (e) {}
+  }
+  freshenBag();
 
   // ── Signed-in customers: the bag is kept on the account (7 Dec 2026) ─────────
   // Signing out (or the visit ending) takes the bag out of this browser; signing in again, here or on another
@@ -156,6 +170,7 @@
           if (have) { have.qty = Math.max(have.qty || 1, it.qty || 1); } else { cart.push(it); }
         });
         save(cart);
+        freshenBag();
         localStorage.setItem(OWNER_KEY, tok.slice(0, 16));
         try { updateBadge(); } catch (e) {}
         try { if (document.getElementById('revai-cart-drawer')) renderDrawer(); } catch (e) {}
