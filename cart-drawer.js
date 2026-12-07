@@ -287,6 +287,18 @@
   let prepWanted = null;
   let prepBlocked = false;
 
+  // The customer's sign-in on this site (js/woo-customer.js keeps it here). Read directly, because most pages
+  // (home, collections, product pages) don't load woo-customer.js; before 7 Dec 2026 those pages sent no
+  // sign-in to the shop, so checkout asked signed-in customers to log in again.
+  function siteToken() {
+    if (window.REVAI_CUSTOMER && window.REVAI_CUSTOMER.getToken) return window.REVAI_CUSTOMER.getToken() || null;
+    try {
+      const t = JSON.parse(localStorage.getItem('revai_customer_token_v1') || 'null');
+      if (!t || !t.accessToken) return null;
+      if (t.expiresAt && new Date(t.expiresAt) < new Date()) return null;
+      return t;
+    } catch (e) { return null; }
+  }
   function wooBag() {
     if ((window.REVAI_CHECKOUT || 'woo') !== 'woo' || !window.REVAI_WOO) return null;
     const WOO = window.REVAI_WOO;
@@ -302,8 +314,9 @@
     const items = Object.keys(qty).map(function(v) { return { v: Number(v), q: qty[v] }; });
     const payload = btoa(JSON.stringify({ items: items }))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const tok = (window.REVAI_CUSTOMER && window.REVAI_CUSTOMER.getToken && window.REVAI_CUSTOMER.getToken()) || null;
-    const q = '?revai-cart=' + payload + (tok ? '&revai-token=' + encodeURIComponent(tok.accessToken) : '');
+    const tok = siteToken();
+    // Signed in here: the shop signs the same customer in. Signed out here: the shop signs any customer out too.
+    const q = '?revai-cart=' + payload + (tok ? '&revai-token=' + encodeURIComponent(tok.accessToken) : '&revai-guest=1');
     return {
       base: WOO.base, items: items, unmapped: unmapped,
       url: WOO.base + '/' + q,              // background build (the shop answers with a short redirect)
