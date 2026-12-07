@@ -122,6 +122,54 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
   }
 
+  // ── Signed-in customers: the bag is kept on the account (7 Dec 2026) ─────────
+  // Signing out (or the visit ending) takes the bag out of this browser; signing in again, here or on another
+  // device, brings it back. A guest's bag stays in this browser only (woo-config.js clears it on a later visit).
+  // Several pages write the bag themselves, so changes are picked up by watching the stored bag.
+  const OWNER_KEY = 'revai_bag_owner_v1';
+  let bagPushed = null;
+  function bagApi() { return ((window.REVAI_WOO && window.REVAI_WOO.api) || 'https://shop.revaiactive.com/wp-json/revai/v1/customer') + '/bag'; }
+  function bagTok() { const t = (typeof siteToken === 'function') ? siteToken() : null; return t ? t.accessToken : null; }
+  function saveToAccount() {
+    const tok = bagTok();
+    if (!tok || localStorage.getItem(OWNER_KEY) !== tok.slice(0, 16)) return Promise.resolve();   // not restored yet: never overwrite the saved bag
+    const raw = localStorage.getItem(STORAGE_KEY) || '[]';
+    if (raw === bagPushed) return Promise.resolve();
+    bagPushed = raw;
+    return fetch(bagApi(), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Revai-Token': tok }, body: JSON.stringify({ items: JSON.parse(raw) }) })
+      .catch(function () { bagPushed = null; });
+  }
+  // Once per sign-in: bring the saved bag back and add anything put in the bag before signing in.
+  let restoring = null;
+  function restoreFromAccount() {
+    const tok = bagTok();
+    if (!tok) return Promise.resolve();
+    if (localStorage.getItem(OWNER_KEY) === tok.slice(0, 16)) return Promise.resolve();
+    if (restoring) return restoring;
+    restoring = fetch(bagApi(), { headers: { 'X-Revai-Token': tok, 'Accept': 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('bag ' + r.status); return r.json(); })
+      .then(function (data) {
+        const cart = load();
+        ((data && data.items) || []).forEach(function (it) {
+          if (!it || !it.id) return;
+          const have = cart.find(function (c) { return c.id === it.id && String(c.size) === String(it.size); });
+          if (have) { have.qty = Math.max(have.qty || 1, it.qty || 1); } else { cart.push(it); }
+        });
+        save(cart);
+        localStorage.setItem(OWNER_KEY, tok.slice(0, 16));
+        try { updateBadge(); } catch (e) {}
+        try { if (document.getElementById('revai-cart-drawer')) renderDrawer(); } catch (e) {}
+        try { window.dispatchEvent(new Event('revai:bag-restored')); } catch (e) {}
+        return saveToAccount();
+      })
+      .catch(function () {})
+      .then(function () { restoring = null; });
+    return restoring;
+  }
+  setInterval(saveToAccount, 2000);
+  window.addEventListener('pagehide', saveToAccount);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveToAccount(); });
+
   // ── Badge ─────────────────────────────────────────────────────────────────────
   function updateBadge() {
     const cart = load();
@@ -432,6 +480,8 @@
 
   // ── Public API ────────────────────────────────────────────────────────────────
   window.REVAI_CART = {
+    saveToAccount,
+    restoreFromAccount,
     openDrawer,
     closeDrawer,
     continueShopping,
@@ -628,4 +678,5 @@
   }, 1200);
   setInterval(keepShopReady, 50000);
   document.addEventListener('visibilitychange', keepShopReady);
+  restoreFromAccount();
 })();

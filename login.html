@@ -242,7 +242,8 @@
 <script>
   // Arrived from the shop checkout's "Log in" (?next=checkout): once signed in, go back to checkout with the bag.
   function wantsCheckout(){ return new URLSearchParams(location.search).get('next') === 'checkout'; }
-  function afterSignIn(){
+  async function afterSignIn(){
+    try { if (window.REVAI_CART && window.REVAI_CART.restoreFromAccount) await window.REVAI_CART.restoreFromAccount(); } catch(e){} // their saved bag comes back first
     if (wantsCheckout()) {
       var bag = []; try { bag = JSON.parse(localStorage.getItem('revai_cart_v1') || '[]'); } catch(e){}
       if (bag.length && window.REVAI_CART && window.REVAI_CART.checkout) { window.REVAI_CART.checkout(); return; }
