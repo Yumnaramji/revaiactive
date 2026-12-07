@@ -36,7 +36,7 @@
     } catch(e){ return null; }
   }
   function setToken(t){ localStorage.setItem(TOKEN_KEY, JSON.stringify({ accessToken: t.accessToken, expiresAt: t.expiresAt }));  if(window.REVAI_VISIT) window.REVAI_VISIT.mark(); }
-  function clearToken(){ localStorage.removeItem(TOKEN_KEY); clearCache(); try { if(localStorage.getItem('revai_bag_owner_v1')){ localStorage.removeItem('revai_cart_v1'); localStorage.removeItem('revai_bag_owner_v1'); localStorage.removeItem('revai_shop_cart_ready_v1'); } } catch(e){} } // the bag stays saved on the account
+  function clearToken(){ localStorage.removeItem(TOKEN_KEY); clearCache(); try { if(localStorage.getItem('revai_bag_owner_v1')){ localStorage.removeItem('revai_cart_v1'); localStorage.removeItem('revai_bag_owner_v1'); if(localStorage.getItem('revai_saved_owner_v1')){ localStorage.removeItem('revai_saved_v1'); localStorage.removeItem('revai_saved_owner_v1'); } localStorage.removeItem('revai_shop_cart_ready_v1'); } } catch(e){} } // the bag stays saved on the account
   function cacheCustomer(c){ try { if(c) localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e){} }
   function clearCache(){ try { localStorage.removeItem(CACHE_KEY); } catch(e){} }
   function getCachedCustomer(){

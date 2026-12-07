@@ -9,7 +9,7 @@
   var BAG = 'revai_cart_v1', OWNER = 'revai_bag_owner_v1', READY = 'revai_shop_cart_ready_v1';
   var IDLE_MS = 30 * 60 * 1000, GUEST_MS = 2 * 60 * 60 * 1000;
   function mark() { try { document.cookie = 'revai_visit=1; Path=/; Secure; SameSite=Lax'; localStorage.setItem(SEEN, String(Date.now())); } catch (e) {} }
-  function dropBag() { try { localStorage.removeItem(BAG); localStorage.removeItem(OWNER); localStorage.removeItem(READY); } catch (e) {} }
+  function dropBag() { try { if (localStorage.getItem('revai_saved_owner_v1')) { localStorage.removeItem('revai_saved_v1'); localStorage.removeItem('revai_saved_owner_v1'); } localStorage.removeItem(BAG); localStorage.removeItem(OWNER); localStorage.removeItem(READY); } catch (e) {} } // wishlist: kept on the account
   // End the sign-in. The bag is already saved on the account, so it is only taken out of this browser.
   function drop() { try { if (localStorage.getItem(OWNER)) dropBag(); localStorage.removeItem(TOKEN); localStorage.removeItem(CACHE); } catch (e) {} }
   window.REVAI_VISIT = { mark: mark, drop: drop };
