@@ -1,3 +1,40 @@
+// ── Sign-in lasts one visit (7 Dec 2026, Yumna) ─────────────────────────────────────────────
+// A customer signs in once per visit, on the website or the shop, and is signed out when the visit ends:
+// when the browser is closed, or after 30 minutes without using the site. Runs first on every page.
+(function () {
+  var TOKEN = 'revai_customer_token_v1', CACHE = 'revai_customer_cache_v1', SEEN = 'revai_customer_seen_v1';
+  var IDLE_MS = 30 * 60 * 1000;
+  function mark() { try { document.cookie = 'revai_visit=1; Path=/; Secure; SameSite=Lax'; localStorage.setItem(SEEN, String(Date.now())); } catch (e) {} }
+  function drop() { try { localStorage.removeItem(TOKEN); localStorage.removeItem(CACHE); localStorage.removeItem(SEEN); } catch (e) {} }
+  window.REVAI_VISIT = { mark: mark, drop: drop };
+  try {
+    // 1. A sign-in handed back by the shop (account created at checkout; "revai_signin", plugin 1.7.13.63)
+    var m = document.cookie.match(/(?:^|;\s*)revai_signin=([^;]+)/);
+    if (m) {
+      document.cookie = 'revai_signin=; Max-Age=0; Path=/; Domain=.revaiactive.com; Secure; SameSite=Lax';
+      if (!localStorage.getItem(TOKEN)) {
+        var t = JSON.parse(decodeURIComponent(m[1]));
+        if (t && t.accessToken) { localStorage.setItem(TOKEN, JSON.stringify({ accessToken: t.accessToken, expiresAt: t.expiresAt })); localStorage.removeItem(CACHE); mark(); }
+      }
+    }
+    // 2. End the sign-in when the visit has ended
+    if (localStorage.getItem(TOKEN)) {
+      var live = /(?:^|;\s*)revai_visit=1/.test(document.cookie);
+      var seen = Number(localStorage.getItem(SEEN) || 0);
+      if (!live || !seen || Date.now() - seen > IDLE_MS) { drop(); }
+      else {
+        mark();
+        var last = Date.now();
+        ['click', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+          window.addEventListener(ev, function () { if (Date.now() - last > 60000 && localStorage.getItem(TOKEN)) { last = Date.now(); mark(); } }, { passive: true });
+        });
+        // signed out by the clock while the page sits open
+        setInterval(function () { if (localStorage.getItem(TOKEN) && Date.now() - Number(localStorage.getItem(SEEN) || 0) > IDLE_MS) { drop(); location.reload(); } }, 60000);
+      }
+    }
+  } catch (e) {}
+})();
+
 // REVAÍ — WooCommerce shop configuration (shop.revaiactive.com)
 // Generated 2026-10-01 from the live WooCommerce catalogue. Variation IDs map each
 // site product + size to the WooCommerce variation that holds its SKU, price and stock.
@@ -49,23 +86,4 @@ window.REVAI_WOO = {
     for (i = 0; i < els.length; i++) { els[i].style.display = ""; }
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", apply); } else { apply(); }
-})();
-
-// One sign-in for the website and the shop (7 Dec 2026). When a customer creates their account during checkout,
-// that happens on the shop, which then leaves a short cookie on .revaiactive.com ("revai_signin", plugin 1.7.13.63).
-// Seeing it here signs them in on the website too, so they are never asked to sign in again on the same visit.
-(function () {
-  try {
-    var m = document.cookie.match(/(?:^|;\s*)revai_signin=([^;]+)/);
-    if (!m) return;
-    document.cookie = 'revai_signin=; Max-Age=0; Path=/; Domain=.revaiactive.com; Secure; SameSite=Lax';
-    var cur = null;
-    try { cur = JSON.parse(localStorage.getItem('revai_customer_token_v1') || 'null'); } catch (e) {}
-    if (cur && cur.accessToken && (!cur.expiresAt || new Date(cur.expiresAt) > new Date())) return; // already signed in here
-    var t = JSON.parse(decodeURIComponent(m[1]));
-    if (t && t.accessToken) {
-      localStorage.setItem('revai_customer_token_v1', JSON.stringify({ accessToken: t.accessToken, expiresAt: t.expiresAt }));
-      localStorage.removeItem('revai_customer_cache_v1');
-    }
-  } catch (e) {}
 })();

@@ -35,8 +35,8 @@
       return t;
     } catch(e){ return null; }
   }
-  function setToken(t){ localStorage.setItem(TOKEN_KEY, JSON.stringify({ accessToken: t.accessToken, expiresAt: t.expiresAt })); }
-  function clearToken(){ localStorage.removeItem(TOKEN_KEY); clearCache(); }
+  function setToken(t){ localStorage.setItem(TOKEN_KEY, JSON.stringify({ accessToken: t.accessToken, expiresAt: t.expiresAt }));  if(window.REVAI_VISIT) window.REVAI_VISIT.mark(); }
+  function clearToken(){ localStorage.removeItem(TOKEN_KEY); clearCache(); try { localStorage.removeItem('revai_customer_seen_v1'); } catch(e){} }
   function cacheCustomer(c){ try { if(c) localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e){} }
   function clearCache(){ try { localStorage.removeItem(CACHE_KEY); } catch(e){} }
   function getCachedCustomer(){
