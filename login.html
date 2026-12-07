@@ -180,7 +180,7 @@
 
     <p class="text-center text-sm text-gray-500 mt-8">
       New to REVAÍ?
-      <a href="signup.html" class="font-semibold text-black hover:underline ml-1">Create an account</a>
+      <a href="signup.html" onclick="if(new URLSearchParams(location.search).get('next')==='checkout'){this.href='signup.html?next=checkout'}" class="font-semibold text-black hover:underline ml-1">Create an account</a>
     </p>
 
     <p class="text-center text-xs text-gray-400 mt-6 leading-relaxed">
@@ -241,8 +241,17 @@
 <script src="js/woo-customer.js?v=20261119a"></script>
 <script src="cart-drawer.js?v=20261203a"></script>
 <script>
+  // Arrived from the shop checkout's "Log in" (?next=checkout): once signed in, go back to checkout with the bag.
+  function wantsCheckout(){ return new URLSearchParams(location.search).get('next') === 'checkout'; }
+  function afterSignIn(){
+    if (wantsCheckout()) {
+      var bag = []; try { bag = JSON.parse(localStorage.getItem('revai_cart_v1') || '[]'); } catch(e){}
+      if (bag.length && window.REVAI_CART && window.REVAI_CART.checkout) { window.REVAI_CART.checkout(); return; }
+    }
+    window.location.href = getNextOrDefault();
+  }
   // If already signed in, skip the form
-  REVAI_CUSTOMER.redirectIfAuthed(getNextOrDefault());
+  if (REVAI_CUSTOMER.isAuthed()) afterSignIn();
 
   function getNextOrDefault(){
     const p = new URLSearchParams(location.search);
@@ -275,7 +284,7 @@
         email: document.getElementById('inp-email').value.trim(),
         password: document.getElementById('inp-pw').value
       });
-      window.location.href = getNextOrDefault();
+      afterSignIn();
     } catch(ex){
       err.textContent = ex.message || 'Sign in failed. Please check your details and try again';
       err.style.display = '';

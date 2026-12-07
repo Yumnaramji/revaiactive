@@ -50,3 +50,22 @@ window.REVAI_WOO = {
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", apply); } else { apply(); }
 })();
+
+// One sign-in for the website and the shop (7 Dec 2026). When a customer creates their account during checkout,
+// that happens on the shop, which then leaves a short cookie on .revaiactive.com ("revai_signin", plugin 1.7.13.63).
+// Seeing it here signs them in on the website too, so they are never asked to sign in again on the same visit.
+(function () {
+  try {
+    var m = document.cookie.match(/(?:^|;\s*)revai_signin=([^;]+)/);
+    if (!m) return;
+    document.cookie = 'revai_signin=; Max-Age=0; Path=/; Domain=.revaiactive.com; Secure; SameSite=Lax';
+    var cur = null;
+    try { cur = JSON.parse(localStorage.getItem('revai_customer_token_v1') || 'null'); } catch (e) {}
+    if (cur && cur.accessToken && (!cur.expiresAt || new Date(cur.expiresAt) > new Date())) return; // already signed in here
+    var t = JSON.parse(decodeURIComponent(m[1]));
+    if (t && t.accessToken) {
+      localStorage.setItem('revai_customer_token_v1', JSON.stringify({ accessToken: t.accessToken, expiresAt: t.expiresAt }));
+      localStorage.removeItem('revai_customer_cache_v1');
+    }
+  } catch (e) {}
+})();
