@@ -173,7 +173,8 @@
         </div>
       </div>
 
-      <p id="login-error" style="display:none;font-size:13px;color:#dc2626;padding:10px 14px;background:#fef2f2;border-radius:8px;margin-top:4px"></p>
+      <p id="login-reset" style="display:none;font-size:13px;color:#166534;padding:10px 14px;background:#f0fdf4;border-radius:8px;margin-top:4px">Your password has been changed. Sign in with your new password.</p>
+        <p id="login-error" style="display:none;font-size:13px;color:#dc2626;padding:10px 14px;background:#fef2f2;border-radius:8px;margin-top:4px"></p>
 
       <button type="submit" class="btn-p w-full mt-2" id="login-submit">Sign In</button>
     </form>
@@ -241,6 +242,7 @@
 <script src="js/woo-customer.js?v=20261119a"></script>
 <script src="cart-drawer.js?v=20261203a"></script>
 <script>
+  if (new URLSearchParams(location.search).get('reset')) { var rn = document.getElementById('login-reset'); if (rn) rn.style.display = ''; }
   // Arrived from the shop checkout's "Log in" (?next=checkout): once signed in, go back to checkout with the bag.
   function wantsCheckout(){ return new URLSearchParams(location.search).get('next') === 'checkout'; }
   async function afterSignIn(){
