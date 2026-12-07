@@ -144,7 +144,7 @@
   function restoreFromAccount() {
     const tok = bagTok();
     if (!tok) return Promise.resolve();
-    if (localStorage.getItem(OWNER_KEY) === tok.slice(0, 16)) return Promise.resolve();
+    if (localStorage.getItem(OWNER_KEY) === tok.slice(0, 16) && savedReady === tok.slice(0, 16)) return Promise.resolve();
     if (restoring) return restoring;
     restoring = fetch(bagApi(), { headers: { 'X-Revai-Token': tok, 'Accept': 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('bag ' + r.status); return r.json(); })
@@ -162,13 +162,39 @@
         try { window.dispatchEvent(new Event('revai:bag-restored')); } catch (e) {}
         return saveToAccount();
       })
+      .then(function () { return fetch(bagApi().replace(/\/bag$/, '/wishlist'), { headers: { 'X-Revai-Token': tok, 'Accept': 'application/json' } }); })
+      .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+      .then(function (data) {
+        const mine = readSaved();
+        ((data && data.items) || []).forEach(function (id) { if (mine.indexOf(id) < 0) mine.push(id); });
+        localStorage.setItem(SAVED_KEY, JSON.stringify(mine));
+        savedReady = tok.slice(0, 16);
+        try { window.dispatchEvent(new Event('revai:wishlist-restored')); } catch (e) {}
+        return saveWishlist();
+      })
       .catch(function () {})
       .then(function () { restoring = null; });
     return restoring;
   }
-  setInterval(saveToAccount, 2000);
-  window.addEventListener('pagehide', saveToAccount);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveToAccount(); });
+  // The wishlist (product pages keep it in 'revai_saved_v1') is kept on the account the same way, so it is
+  // always there after signing in, on any device.
+  const SAVED_KEY = 'revai_saved_v1';
+  let savedPushed = null, savedReady = localStorage.getItem('revai_saved_owner_v1');
+  function readSaved() { try { const v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function saveWishlist() {
+    const tok = bagTok();
+    if (!tok || savedReady !== tok.slice(0, 16)) return Promise.resolve();   // not restored yet: never overwrite the saved list
+    localStorage.setItem('revai_saved_owner_v1', savedReady);
+    const raw = JSON.stringify(readSaved());
+    if (raw === savedPushed) return Promise.resolve();
+    savedPushed = raw;
+    return fetch(bagApi().replace(/\/bag$/, '/wishlist'), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Revai-Token': tok }, body: JSON.stringify({ items: JSON.parse(raw) }) })
+      .catch(function () { savedPushed = null; });
+  }
+  function saveAll() { saveToAccount(); saveWishlist(); }
+  setInterval(saveAll, 2000);
+  window.addEventListener('pagehide', saveAll);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveAll(); });
 
   // ── Badge ─────────────────────────────────────────────────────────────────────
   function updateBadge() {
@@ -480,7 +506,7 @@
 
   // ── Public API ────────────────────────────────────────────────────────────────
   window.REVAI_CART = {
-    saveToAccount,
+    saveToAccount: function () { return Promise.all([saveToAccount(), saveWishlist()]); },
     restoreFromAccount,
     openDrawer,
     closeDrawer,
