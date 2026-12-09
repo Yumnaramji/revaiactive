@@ -121,95 +121,6 @@
   function save(cart) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
   }
-  // The bag keeps each item's name and price from when it was added. Bring them up to today's (7 Dec 2026),
-  // so a bag saved on an account never shows an old price the shop would not charge.
-  function freshenBag() {
-    try {
-      const cart = load(); let changed = false;
-      cart.forEach(function (i) {
-        const c = CATALOG[i.id];
-        if (!c) return;
-        if (i.price !== c.price) { i.price = c.price; changed = true; }
-      });
-      if (changed) save(cart);
-    } catch (e) {}
-  }
-  freshenBag();
-
-  // ── Signed-in customers: the bag is kept on the account (7 Dec 2026) ─────────
-  // Signing out (or the visit ending) takes the bag out of this browser; signing in again, here or on another
-  // device, brings it back. A guest's bag stays in this browser only (woo-config.js clears it on a later visit).
-  // Several pages write the bag themselves, so changes are picked up by watching the stored bag.
-  const OWNER_KEY = 'revai_bag_owner_v1';
-  let bagPushed = null;
-  function bagApi() { return ((window.REVAI_WOO && window.REVAI_WOO.api) || 'https://shop.revaiactive.com/wp-json/revai/v1/customer') + '/bag'; }
-  function bagTok() { const t = (typeof siteToken === 'function') ? siteToken() : null; return t ? t.accessToken : null; }
-  function saveToAccount() {
-    const tok = bagTok();
-    if (!tok || localStorage.getItem(OWNER_KEY) !== tok.slice(0, 16)) return Promise.resolve();   // not restored yet: never overwrite the saved bag
-    const raw = localStorage.getItem(STORAGE_KEY) || '[]';
-    if (raw === bagPushed) return Promise.resolve();
-    bagPushed = raw;
-    return fetch(bagApi(), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Revai-Token': tok }, body: JSON.stringify({ items: JSON.parse(raw) }) })
-      .catch(function () { bagPushed = null; });
-  }
-  // Once per sign-in: bring the saved bag back and add anything put in the bag before signing in.
-  let restoring = null;
-  function restoreFromAccount() {
-    const tok = bagTok();
-    if (!tok) return Promise.resolve();
-    if (localStorage.getItem(OWNER_KEY) === tok.slice(0, 16) && savedReady === tok.slice(0, 16)) return Promise.resolve();
-    if (restoring) return restoring;
-    restoring = fetch(bagApi(), { headers: { 'X-Revai-Token': tok, 'Accept': 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error('bag ' + r.status); return r.json(); })
-      .then(function (data) {
-        const cart = load();
-        ((data && data.items) || []).forEach(function (it) {
-          if (!it || !it.id) return;
-          const have = cart.find(function (c) { return c.id === it.id && String(c.size) === String(it.size); });
-          if (have) { have.qty = Math.max(have.qty || 1, it.qty || 1); } else { cart.push(it); }
-        });
-        save(cart);
-        freshenBag();
-        localStorage.setItem(OWNER_KEY, tok.slice(0, 16));
-        try { updateBadge(); } catch (e) {}
-        try { if (document.getElementById('revai-cart-drawer')) renderDrawer(); } catch (e) {}
-        try { window.dispatchEvent(new Event('revai:bag-restored')); } catch (e) {}
-        return saveToAccount();
-      })
-      .then(function () { return fetch(bagApi().replace(/\/bag$/, '/wishlist'), { headers: { 'X-Revai-Token': tok, 'Accept': 'application/json' } }); })
-      .then(function (r) { return r.ok ? r.json() : { items: [] }; })
-      .then(function (data) {
-        const mine = readSaved();
-        ((data && data.items) || []).forEach(function (id) { if (mine.indexOf(id) < 0) mine.push(id); });
-        localStorage.setItem(SAVED_KEY, JSON.stringify(mine));
-        savedReady = tok.slice(0, 16);
-        try { window.dispatchEvent(new Event('revai:wishlist-restored')); } catch (e) {}
-        return saveWishlist();
-      })
-      .catch(function () {})
-      .then(function () { restoring = null; });
-    return restoring;
-  }
-  // The wishlist (product pages keep it in 'revai_saved_v1') is kept on the account the same way, so it is
-  // always there after signing in, on any device.
-  const SAVED_KEY = 'revai_saved_v1';
-  let savedPushed = null, savedReady = localStorage.getItem('revai_saved_owner_v1');
-  function readSaved() { try { const v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function saveWishlist() {
-    const tok = bagTok();
-    if (!tok || savedReady !== tok.slice(0, 16)) return Promise.resolve();   // not restored yet: never overwrite the saved list
-    localStorage.setItem('revai_saved_owner_v1', savedReady);
-    const raw = JSON.stringify(readSaved());
-    if (raw === savedPushed) return Promise.resolve();
-    savedPushed = raw;
-    return fetch(bagApi().replace(/\/bag$/, '/wishlist'), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Revai-Token': tok }, body: JSON.stringify({ items: JSON.parse(raw) }) })
-      .catch(function () { savedPushed = null; });
-  }
-  function saveAll() { saveToAccount(); saveWishlist(); }
-  setInterval(saveAll, 2000);
-  window.addEventListener('pagehide', saveAll);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveAll(); });
 
   // ── Badge ─────────────────────────────────────────────────────────────────────
   function updateBadge() {
@@ -286,16 +197,16 @@
 
     itemsEl.innerHTML = cart.map((item, idx) => `
       <div style="display:flex;gap:14px;padding:18px 0;border-bottom:1px solid #f3f4f6;align-items:flex-start">
-        <a href="product.html?id=${item.id}" style="width:80px;height:96px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#f3f4f6;display:block;text-decoration:none">
+        <a href="${item.gc ? 'gift-cards.html' : 'product.html?id=' + item.id}" style="width:80px;height:96px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#f3f4f6;display:block;text-decoration:none">
           <img src="${item.image || 'images/' + item.id + '.jpg'}" alt="${item.name}"
-            style="width:100%;height:100%;object-fit:cover;object-position:top;display:block"
+            style="width:100%;height:100%;object-fit:${item.gc ? 'contain' : 'cover'};object-position:${item.gc ? 'center' : 'top'};display:block"
             onerror="this.style.display='none';this.parentElement.style.background='#e5e7eb'">
         </a>
         <div style="flex:1;min-width:0">
           <p style="font-size:14px;font-weight:600;color:#000;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</p>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 8px">Size: ${String(item.size).replace(/^2XL/,'XXL')}</p>
+          <p style="font-size:12px;color:#6b7280;margin:0 0 8px">${gcLine(item)}</p>
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="display:flex;align-items:center;border:1px solid #e5e7eb;border-radius:6px;overflow:hidden">
+            <div style="display:${item.gc ? 'none' : 'flex'};align-items:center;border:1px solid #e5e7eb;border-radius:6px;overflow:hidden">
               <button onclick="window.REVAI_CART.setQty(${idx},-1)" style="width:40px;height:40px;background:none;border:none;cursor:pointer;font-size:15px;color:#374151;display:flex;align-items:center;justify-content:center">−</button>
               <span style="width:28px;text-align:center;font-size:13px;font-weight:500">${item.qty || 1}</span>
               <button onclick="window.REVAI_CART.setQty(${idx},1)" style="width:40px;height:40px;background:none;border:none;cursor:pointer;font-size:15px;color:#374151;display:flex;align-items:center;justify-content:center">+</button>
@@ -376,36 +287,26 @@
   let prepWanted = null;
   let prepBlocked = false;
 
-  // The customer's sign-in on this site (js/woo-customer.js keeps it here). Read directly, because most pages
-  // (home, collections, product pages) don't load woo-customer.js; before 7 Dec 2026 those pages sent no
-  // sign-in to the shop, so checkout asked signed-in customers to log in again.
-  function siteToken() {
-    if (window.REVAI_CUSTOMER && window.REVAI_CUSTOMER.getToken) return window.REVAI_CUSTOMER.getToken() || null;
-    try {
-      const t = JSON.parse(localStorage.getItem('revai_customer_token_v1') || 'null');
-      if (!t || !t.accessToken) return null;
-      if (t.expiresAt && new Date(t.expiresAt) < new Date()) return null;
-      return t;
-    } catch (e) { return null; }
-  }
   function wooBag() {
     if ((window.REVAI_CHECKOUT || 'woo') !== 'woo' || !window.REVAI_WOO) return null;
     const WOO = window.REVAI_WOO;
     const cart = load();
     const qty = {};
+    const cards = [];
     let unmapped = false;
     cart.forEach(function(item) {
       const p = WOO.variations[item.id];
       const size = String(item.size).replace(/^2XL/, 'XXL');
       const vid = p && p.sizes && p.sizes[size];
-      if (vid) { qty[vid] = (qty[vid] || 0) + (item.qty || 1); } else { unmapped = true; }
+      if (!vid) { unmapped = true; return; }
+      if (item.gc) { cards.push({ v: vid, q: 1, gc: item.gc }); return; }
+      qty[vid] = (qty[vid] || 0) + (item.qty || 1);
     });
-    const items = Object.keys(qty).map(function(v) { return { v: Number(v), q: qty[v] }; });
-    const payload = btoa(JSON.stringify({ items: items }))
+    const items = Object.keys(qty).map(function(v) { return { v: Number(v), q: qty[v] }; }).concat(cards);
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ items: items }))))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const tok = siteToken();
-    // Signed in here: the shop signs the same customer in. Signed out here: the shop signs any customer out too.
-    const q = '?revai-cart=' + payload + (tok ? '&revai-token=' + encodeURIComponent(tok.accessToken) : '&revai-guest=1');
+    const tok = (window.REVAI_CUSTOMER && window.REVAI_CUSTOMER.getToken && window.REVAI_CUSTOMER.getToken()) || null;
+    const q = '?revai-cart=' + payload + (tok ? '&revai-token=' + encodeURIComponent(tok.accessToken) : '');
     return {
       base: WOO.base, items: items, unmapped: unmapped,
       url: WOO.base + '/' + q,              // background build (the shop answers with a short redirect)
@@ -519,16 +420,24 @@
     if (!location.pathname.endsWith('/collections.html')) location.href = '/collections.html';
   }
 
+  // ── Gift cards (9 Dec 2026): each card is its own line, quantity 1, and carries who it is for ──
+  function gcEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gcLine(item) { return item.gc ? (item.gc.to ? 'To: ' + gcEsc(item.gc.to) : 'Emailed to you') : 'Size: ' + String(item.size).replace(/^2XL/, 'XXL'); }
+  window.REVAI_GC_LINE = gcLine;
+
   // ── Public API ────────────────────────────────────────────────────────────────
   window.REVAI_CART = {
-    saveToAccount: function () { return Promise.all([saveToAccount(), saveWishlist()]); },
-    restoreFromAccount,
     openDrawer,
     closeDrawer,
     continueShopping,
 
-    add({ id, name, price, size, image }) {
+    add({ id, name, price, size, image, gc }) {
       const cart = load();
+      if (gc) {
+        cart.push({ id, name, price, size: String(size), key: id + '|' + size + '|' + Date.now() + Math.random().toString(36).slice(2, 6), qty: 1, image: image, gc: { to: gc.to || '', from: gc.from || '', msg: gc.msg || '' } });
+        save(cart); updateBadge(); openDrawer();
+        return;
+      }
       const key = id + '|' + size;
       const existing = cart.find(i => i.key === key);
       if (existing) {
@@ -552,7 +461,7 @@
 
     setQty(idx, delta) {
       const cart = load();
-      if (!cart[idx]) return;
+      if (!cart[idx] || cart[idx].gc) return;
       cart[idx].qty = Math.max(1, (cart[idx].qty || 1) + delta);
       save(cart);
       updateBadge();
@@ -719,5 +628,4 @@
   }, 1200);
   setInterval(keepShopReady, 50000);
   document.addEventListener('visibilitychange', keepShopReady);
-  restoreFromAccount();
 })();

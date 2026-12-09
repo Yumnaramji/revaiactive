@@ -275,8 +275,8 @@
 <script src="js/main.js?v=20261002a"></script>
 <script src="search.js?v=20261202b"></script>
 <script src="shopify-config.js?v=20260926b"></script>
-<script src="woo-config.js?v=20261110a"></script>
-<script src="cart-drawer.js?v=20261203a"></script>
+<script src="woo-config.js?v=20261209a"></script>
+<script src="cart-drawer.js?v=20261209a"></script>
 <script>
 const STORAGE_KEY = 'revai_cart_v1';
 
@@ -313,20 +313,20 @@ function renderPage(){
 
   items.innerHTML = cart.map((item, idx) => `
     <div class="cart-row">
-      <a href="product.html?id=${item.id}" class="cart-thumb">
+      <a href="${item.gc ? 'gift-cards.html' : 'product.html?id=' + item.id}" class="cart-thumb">
         <img src="${item.image || 'images/' + item.id + '.jpg'}" alt="${item.name}"
           onerror="this.style.display='none';this.parentElement.style.background='#e5e7eb'">
       </a>
       <div style="flex:1;min-width:0">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <a href="product.html?id=${item.id}" style="text-decoration:none;color:inherit"><p class="text-sm font-semibold text-black mb-0.5">${item.name}</p></a>
-            <p class="text-xs text-gray-500">Size: ${item.size}</p>
+            <a href="${item.gc ? 'gift-cards.html' : 'product.html?id=' + item.id}" style="text-decoration:none;color:inherit"><p class="text-sm font-semibold text-black mb-0.5">${item.name}</p></a>
+            <p class="text-xs text-gray-500">${window.REVAI_GC_LINE ? window.REVAI_GC_LINE(item) : 'Size: ' + item.size}</p>
           </div>
           <button onclick="removeLine(${idx})" class="text-xs text-gray-400 hover:text-black transition-colors" aria-label="Remove">Remove</button>
         </div>
         <div class="flex items-center justify-between mt-5">
-          <div class="qty-wrap">
+          <div class="qty-wrap" style="${item.gc ? 'visibility:hidden' : ''}">
             <button class="qty-btn" onclick="setQty(${idx},-1)" aria-label="Decrease">−</button>
             <span class="qty-num">${item.qty || 1}</span>
             <button class="qty-btn" onclick="setQty(${idx},1)" aria-label="Increase">+</button>
@@ -380,7 +380,7 @@ function renderUpsells(cart){
 
 window.setQty = function(idx, delta){
   const cart = loadCart();
-  if(!cart[idx]) return;
+  if(!cart[idx] || cart[idx].gc) return;
   cart[idx].qty = Math.max(1, (cart[idx].qty || 1) + delta);
   saveCart(cart);
   if(window.REVAI_CART && window.REVAI_CART.openDrawer){ /* keep drawer in sync if open */ }
