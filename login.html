@@ -173,14 +173,15 @@
         </div>
       </div>
 
-      <p id="login-error" style="display:none;font-size:13px;color:#dc2626;padding:10px 14px;background:#fef2f2;border-radius:8px;margin-top:4px"></p>
+      <p id="login-reset" style="display:none;font-size:13px;color:#166534;padding:10px 14px;background:#f0fdf4;border-radius:8px;margin-top:4px">Your password has been changed. Sign in with your new password.</p>
+        <p id="login-error" style="display:none;font-size:13px;color:#dc2626;padding:10px 14px;background:#fef2f2;border-radius:8px;margin-top:4px"></p>
 
       <button type="submit" class="btn-p w-full mt-2" id="login-submit">Sign In</button>
     </form>
 
     <p class="text-center text-sm text-gray-500 mt-8">
       New to REVAÍ?
-      <a href="signup.html" class="font-semibold text-black hover:underline ml-1">Create an account</a>
+      <a href="signup.html" onclick="if(new URLSearchParams(location.search).get('next')==='checkout'){this.href='signup.html?next=checkout'}" class="font-semibold text-black hover:underline ml-1">Create an account</a>
     </p>
 
     <p class="text-center text-xs text-gray-400 mt-6 leading-relaxed">
@@ -237,12 +238,23 @@
 <script src="js/main.js?v=20261002a"></script>
 <script src="search.js?v=20261202b"></script>
 <script src="shopify-config.js?v=20260926b"></script>
-<script src="woo-config.js?v=20261209a"></script>
+<script src="woo-config.js?v=20261110a"></script>
 <script src="js/woo-customer.js?v=20261119a"></script>
-<script src="cart-drawer.js?v=20261209a"></script>
+<script src="cart-drawer.js?v=20261203a"></script>
 <script>
+  if (new URLSearchParams(location.search).get('reset')) { var rn = document.getElementById('login-reset'); if (rn) rn.style.display = ''; }
+  // Arrived from the shop checkout's "Log in" (?next=checkout): once signed in, go back to checkout with the bag.
+  function wantsCheckout(){ return new URLSearchParams(location.search).get('next') === 'checkout'; }
+  async function afterSignIn(){
+    try { if (window.REVAI_CART && window.REVAI_CART.restoreFromAccount) await window.REVAI_CART.restoreFromAccount(); } catch(e){} // their saved bag comes back first
+    if (wantsCheckout()) {
+      var bag = []; try { bag = JSON.parse(localStorage.getItem('revai_cart_v1') || '[]'); } catch(e){}
+      if (bag.length && window.REVAI_CART && window.REVAI_CART.checkout) { window.REVAI_CART.checkout(); return; }
+    }
+    window.location.href = getNextOrDefault();
+  }
   // If already signed in, skip the form
-  REVAI_CUSTOMER.redirectIfAuthed(getNextOrDefault());
+  if (REVAI_CUSTOMER.isAuthed()) afterSignIn();
 
   function getNextOrDefault(){
     const p = new URLSearchParams(location.search);
@@ -275,7 +287,7 @@
         email: document.getElementById('inp-email').value.trim(),
         password: document.getElementById('inp-pw').value
       });
-      window.location.href = getNextOrDefault();
+      afterSignIn();
     } catch(ex){
       err.textContent = ex.message || 'Sign in failed. Please check your details and try again';
       err.style.display = '';
