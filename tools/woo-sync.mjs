@@ -1,5 +1,6 @@
 // REVAÍ · website -> WooCommerce sync
 // The website is the master for product name, description, price and photos.
+// The gift card is the one exception for price: its amounts keep their own prices in the shop.
 // This script reads the PRODUCTS block in product.html and the product map in
 // woo-config.js, and makes WooCommerce match. It never touches stock, orders,
 // sizes, or products that are not in the map, and it never deletes anything.
@@ -107,9 +108,28 @@ async function syncProduct(key, site, map) {
   const curTail = cut < 0 ? '' : curDesc.slice(cut + 5);
   if (norm(curHead) !== norm(wantDesc)) { update.description = wantDesc + curTail; changes.push('description updated' + (curTail.trim() ? ' (Care line kept)' : '')); }
 
-  // price
+  const variationUpdates = [];
+  let vars = [];
+
+  // gift card (9 Dec 2026): each amount is its own price, set by the gift card plugin, and the site has no single
+  // price for it (priceVal 0). So its prices and its amounts are never written; only check that every amount the
+  // website sends exists in the shop. Name, description and photos still sync below.
+  const isGiftCard = !!site.giftCard || cur.type === 'pw-gift-card';
+  if (isGiftCard) {
+    let amountIds = null;
+    try { amountIds = (await woo('GET', `products/${id}/variations?per_page=100`)).map((v) => v.id); }
+    catch { if (Array.isArray(cur.variations) && cur.variations.length) amountIds = cur.variations; }
+    if (amountIds) {
+      const missing = [...new Set(Object.values(map.sizes))].filter((vid) => !amountIds.includes(vid));
+      if (missing.length) problems.push(`${site.name}: the website sends amounts to shop variation(s) ${missing.join(', ')} which do not exist on product ${id}. Checkout for those amounts will fail.`);
+    } else {
+      say(`  ${site.name}: could not read the amounts from the shop, so they were not checked`);
+    }
+  }
+
+  // price (not for the gift card)
   const want = Number(site.priceVal);
-  if (!(want > 0)) throw new Error('site price missing');
+  if (!isGiftCard && !(want > 0)) throw new Error('site price missing');
   const priceOk = (old) => {
     const o = Number(old);
     if (o > 0 && Math.abs(want - o) / o > MAX_PRICE_CHANGE) {
@@ -118,9 +138,9 @@ async function syncProduct(key, site, map) {
     }
     return true;
   };
-  const variationUpdates = [];
-  let vars = [];
-  if (cur.type === 'variable') {
+  if (isGiftCard) {
+    // nothing: see above
+  } else if (cur.type === 'variable') {
     vars = await woo('GET', `products/${id}/variations?per_page=100&context=edit`);
     for (const v of vars) {
       if (Number(v.regular_price) !== want && priceOk(v.regular_price)) variationUpdates.push({ id: v.id, regular_price: String(want) });
