@@ -279,8 +279,8 @@
       <!-- Size -->
       <div class="fu d2 mb-7">
         <div class="flex items-center justify-between mb-3">
-          <p class="text-xs font-semibold uppercase tracking-widest text-gray-400">Size</p>
-          <a href="fit-guide.html" class="text-xs text-gray-500 underline underline-offset-2 hover:text-black transition-colors">Size guide</a>
+          <p id="size-heading" class="text-xs font-semibold uppercase tracking-widest text-gray-400">Size</p>
+          <a id="size-guide-link" href="fit-guide.html" class="text-xs text-gray-500 underline underline-offset-2 hover:text-black transition-colors">Size guide</a>
         </div>
         <div id="size-options" class="flex flex-wrap gap-2"></div>
         <p id="size-error" class="text-xs mt-2 hidden" style="color:#b91c1c" role="alert">Please select a size to continue</p>
@@ -386,6 +386,7 @@ const PRODUCTS={
   'quarter-zip-m':{name:"Men's Quarter Zip",gender:"Men's",price:'KES 5,600',priceVal:5600,image:'images/quarter-zip-m-collar.jpg',images:['images/quarter-zip-m-collar.jpg','images/quarter-zip-m-back.jpg'],sizes:['S','M','L','XL','XXL'],desc:"The warm-up layer you'll reach for every session. Quarter-zip collar, flatlock seams, and a clean minimal aesthetic. Lightweight enough to keep on during training.",details:['Quarter-zip collar','Flatlock seam construction','Regular straight fit','Moisture-wicking fabric','Fabric: 83% Polyester, 17% Elastane']},
   'shorts-m':{name:"Men's Shorts",gender:"Men's",price:'KES 5,950',priceVal:5950,image:'images/shorts-m-crop.jpg',images:['images/shorts-m-crop.jpg','images/shorts-m-liner.jpg','images/shorts-m-side.jpg','images/shorts-m-back.jpg'],sizes:['S','M','L','XL','XXL'],desc:"Lightweight training shorts with an internal compression liner. Elastic waistband with drawcord. Side slit hem for full range of movement. Rear zip pocket.",details:['Internal compression liner','Elastic waistband with drawcord','Side slit hem','Rear zip pocket','Quick-dry fabric','Fabric: Outer Body: 92% Polyester, 8% Elastane / Outer Insert Fabric: 88% Polyester, 12% Elastane / Inner Layer Fabric: 88% Polyamide, 12% Elastane']},
   'training-pants-m':{name:"Men's Training Pants",gender:"Men's",price:'KES 6,600',priceVal:6600,image:'images/training-pants-m-crop.jpg',images:['images/training-pants-m-crop.jpg','images/training-pants-m.jpg','images/training-pants-m-side.jpg','images/training-pants-m-back.jpg'],sizes:['S','M','L','XL','XXL'],desc:"Full-length training pants built for early mornings and cool weather. Tapered fit, ankle zips for easy on/off, and a secure waistband.",details:['Tapered running fit','Ankle zip cuffs','Elastic waistband with drawcord','Two zip side pockets','3-panel ventilation','Fabric: Main Fabric: 75% Polyamide, 25% Elastane / Insert Fabric: 88% Polyester, 12% Elastane']},
+  'gift-card':{name:'Gift Card',gender:'Unisex',giftCard:true,price:'',priceVal:0,image:'images/gift-card.jpg',images:['images/gift-card.jpg'],sizes:['500','2,500','5,000','10,000','15,000'],care:false,desc:"Your gift card code is emailed to you as soon as you've paid. Forward it, print it, or keep it for yourself.",details:['Valid for 6 months','Spend it online or at a REVAÍ pop-up','Anything left stays on the card for next time']},
   'ankle-socks':{name:'Ankle Socks',gender:'Unisex',price:'KES 550',priceVal:550,image:'images/ankle-socks.jpg',images:['images/ankle-socks.jpg','images/ankle-socks-three-quarter.jpg','images/ankle-socks-heel.jpg','images/ankle-socks-side.jpg'],sizes:['S/M','L/XL'],colour:'White',swatchHex:'#f5f5f5',swatchBorder:'#e5e7eb',desc:"Unisex low-cut ankle socks that stay in place through any session. Cushioned toe box and a breathable cotton-blend knit.",care:"Warm machine wash at a maximum of 40°C. Wash and dry inside out. Wash dark colours separately. Do not bleach. Warm tumble dry. Dry without delay.",careIcons:['wash-40','no-bleach','no-iron','no-dry-clean'],details:['Ankle-cut low profile','Cushioned toe box','Breathable cotton-blend knit','Fabric: 75% Cotton, 21% Polyamide, 4% Elastane']},
   'lifestyle-cap':{name:'Lifestyle Cap',gender:'Unisex',price:'KES 2,950',priceVal:2950,image:'images/lifestyle-cap.jpg',images:['images/lifestyle-cap.jpg','images/lifestyle-cap-side.jpg','images/lifestyle-cap-back.jpg'],sizes:['One Size'],care:"Hand wash at a maximum of 40°C. Do not bleach. Hang to dry in shade. Do not iron. Do not dry clean.",careIcons:['hand-wash','no-bleach','no-iron','no-dry-clean'],desc:"A clean, unisex 6-panel cap with an embroidered REVAÍ logo. Adjustable back strap. Structured front panel. Suited to training and everyday wear.",details:['6-panel construction','Embroidered REVAÍ logo','Structured front panel','Adjustable back strap','One Size','Fabric: 100% Cotton']},
   'gym-bag':{name:'Gym Bag',gender:'Unisex',price:'KES 7,650',priceVal:7650,image:'images/gym-bag.jpg',images:['images/gym-bag.jpg','images/gym-bag-three-quarter.jpg','images/gym-bag-side.jpg'],sizes:['One Size'],care:"Wipe clean with a damp cloth to clean the surface. Do not bleach.",careIcons:['no-wash','no-bleach','no-tumble-dry','no-iron','no-dry-clean'],desc:"A structured, unisex gym bag built for daily use. Separate wet/dry compartment and external water bottle pocket. Padded shoulder strap and top carry handle.",details:['30L capacity','Separate wet/dry compartment','External water bottle pocket','Padded shoulder strap & carry handle','REVAÍ embossed logo','Fabric: 100% Polyester']}
@@ -421,7 +422,7 @@ function loadProduct(){
   if(slug){ setMeta('og:url',location.origin+'/p/'+slug+'/'); (function(){var c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c);}c.href='https://revaiactive.com/p/'+slug+'/';})(); try{history.replaceState(history.state,'','/p/'+slug+'/'+location.hash);}catch(e){} }
   document.getElementById('breadcrumb-name').textContent=p.name;
   // Breadcrumb follows the menu (5 Nov 2026, Yumna): Home / Women / Leggings / Performance Leggings, so a shopper can step back to the range or the category.
-  (function(){const CRUMB={'running-leggings-w':['women','Women','leggings','Leggings'],'flared-leggings-w':['women','Women','leggings','Leggings'],'high-impact-bra':['women','Women','sports-bras','Sports Bras'],'low-impact-bra':['women','Women','sports-bras','Sports Bras'],'tshirt-w':['women','Women','tops','Tops'],'jacket-w':['women','Women','jackets','Jackets'],'tshirt-m':['men','Men','tshirts','T-Shirts'],'quarter-zip-m':['men','Men','quarter-zips','Quarter Zips'],'shorts-m':['men','Men','shorts','Shorts'],'training-pants-m':['men','Men','pants','Pants'],'ankle-socks':['accessories','Accessories'],'lifestyle-cap':['accessories','Accessories'],'gym-bag':['accessories','Accessories']};
+  (function(){const CRUMB={'running-leggings-w':['women','Women','leggings','Leggings'],'flared-leggings-w':['women','Women','leggings','Leggings'],'high-impact-bra':['women','Women','sports-bras','Sports Bras'],'low-impact-bra':['women','Women','sports-bras','Sports Bras'],'tshirt-w':['women','Women','tops','Tops'],'jacket-w':['women','Women','jackets','Jackets'],'tshirt-m':['men','Men','tshirts','T-Shirts'],'quarter-zip-m':['men','Men','quarter-zips','Quarter Zips'],'shorts-m':['men','Men','shorts','Shorts'],'training-pants-m':['men','Men','pants','Pants'],'ankle-socks':['accessories','Accessories'],'lifestyle-cap':['accessories','Accessories'],'gym-bag':['accessories','Accessories'],'gift-card':['accessories','Accessories']};
     const c=CRUMB[id],t=document.getElementById('breadcrumb-trail');if(!c||!t)return;
     let h='<a href="collections.html" class="bc-up hover:text-black transition-colors">All Products</a><span class="bc-up"> /</span> <a href="collections.html?gender='+c[0]+'" class="hover:text-black transition-colors">'+c[1]+'</a><span> /</span>';
     if(c[2])h+=' <a href="collections.html?gender='+c[0]+'&cat='+c[2]+'" class="hover:text-black transition-colors">'+c[3]+'</a><span> /</span>';
@@ -559,6 +560,14 @@ function loadProduct(){
   }
 
   renderSizes(p.sizes);
+  // Gift card (9 Dec 2026): no colour, "Amount" in place of Size, no size guide; the price shows the amount picked
+  if(p.giftCard){
+    const sw0=document.getElementById('primary-swatch'); if(sw0){sw0.classList.add('sel');const cb=sw0.closest('.mb-7');if(cb)cb.style.display='none';}
+    const sh=document.getElementById('size-heading'); if(sh)sh.textContent='Amount';
+    const sg=document.getElementById('size-guide-link'); if(sg)sg.style.display='none';
+    const se=document.getElementById('size-error'); if(se)se.textContent='Please choose an amount to continue';
+    sw.addEventListener('click',()=>{const s=sw.querySelector('.sz-btn.sel');if(s)(document.getElementById('prod-price-val')||document.getElementById('prod-price')).textContent='KES '+s.dataset.size;});
+  }
   // Add to bag
   document.getElementById('add-btn').addEventListener('click',()=>{
     // Both messages show together (10 Nov 2026): a shopper who has picked neither sees both at once
@@ -572,7 +581,7 @@ function loadProduct(){
     const btn=document.getElementById('add-btn');
     const sizeVal=sel.dataset.size||sel.textContent;
     if(window.REVAI_CART){
-      window.REVAI_CART.add({id,name:p.name,price:p.priceVal,size:sizeVal,image:'images/'+id+'.jpg'});
+      window.REVAI_CART.add({id,name:p.name,price:p.giftCard?parseInt(String(sizeVal).replace(/,/g,''),10):p.priceVal,size:sizeVal,image:'images/'+id+'.jpg'});
       btn.textContent='Added to Bag ✓';btn.dataset.busy='1';
       setTimeout(()=>{delete btn.dataset.busy;syncAdd();},2000);
     } else {
@@ -580,7 +589,7 @@ function loadProduct(){
       const cart=readJSON('revai_cart_v1');
       const key=id+'|'+sizeVal;
       const ex=cart.find(i=>i.key===key);
-      if(ex){ex.qty=(ex.qty||1)+1;}else{cart.push({id,name:p.name,price:p.priceVal,size:sizeVal,key,qty:1,image:'images/'+id+'.jpg'});}
+      if(ex){ex.qty=(ex.qty||1)+1;}else{cart.push({id,name:p.name,price:p.giftCard?parseInt(String(sizeVal).replace(/,/g,''),10):p.priceVal,size:sizeVal,key,qty:1,image:'images/'+id+'.jpg'});}
       localStorage.setItem('revai_cart_v1',JSON.stringify(cart));
       btn.textContent='Added to Bag ✓';btn.dataset.busy='1';
       setTimeout(()=>{delete btn.dataset.busy;syncAdd();},2000);
@@ -632,7 +641,7 @@ function loadProduct(){
   }catch(e){}
 
   // Related
-  const others=Object.entries(PRODUCTS).filter(([k])=>k!==id).sort(()=>Math.random()-.5).slice(0,4);
+  const others=Object.entries(PRODUCTS).filter(([k])=>k!==id&&k!=='gift-card').sort(()=>Math.random()-.5).slice(0,4);
   if(others.length){
     document.getElementById('related-section').style.display='block';
     const grid=document.getElementById('related-grid');
