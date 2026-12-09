@@ -276,9 +276,9 @@
 <script src="js/main.js?v=20261002a"></script>
 <script src="search.js?v=20261202b"></script>
 <script src="shopify-config.js?v=20260926b"></script>
-<script src="woo-config.js?v=20261110a"></script>
+<script src="woo-config.js?v=20261209a"></script>
 <script src="js/woo-customer.js?v=20261119a"></script>
-<script src="cart-drawer.js?v=20261203a"></script>
+<script src="cart-drawer.js?v=20261209a"></script>
 <script>
   if (REVAI_CUSTOMER.isAuthed() && new URLSearchParams(location.search).get('next') === 'checkout' && window.REVAI_CART && (function(){ try { return JSON.parse(localStorage.getItem('revai_cart_v1') || '[]').length; } catch(e){ return 0; } })()) { window.REVAI_CART.checkout(); }
   else REVAI_CUSTOMER.redirectIfAuthed('profile.html');
