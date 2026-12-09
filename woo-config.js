@@ -8,7 +8,7 @@ window.REVAI_WOO = {
   // Accounts stay on revaiactive.com (login.html, orders.html, ...) via js/woo-customer.js -> /wp-json/revai/v1/customer
   api: 'https://shop.revaiactive.com/wp-json/revai/v1/customer',
   variations: {
-    "gift-card": { product: 433, sizes: { "500":444, "2500":440, "5000":441, "10000":442, "15000":443 } },
+    "gift-card": { product: 433, sizes: { "500":444, "2500":440, "5000":441, "10000":442, "15000":443, "2,500":440, "5,000":441, "10,000":442, "15,000":443 } },
     "gym-bag": { product: 129, sizes: { "One Size":130 } },
     "lifestyle-cap": { product: 126, sizes: { "One Size":127 } },
     "ankle-socks": { product: 120, sizes: { "S/M":121, "L/XL":122 } },

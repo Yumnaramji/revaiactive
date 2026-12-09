@@ -197,7 +197,7 @@
 
     itemsEl.innerHTML = cart.map((item, idx) => `
       <div style="display:flex;gap:14px;padding:18px 0;border-bottom:1px solid #f3f4f6;align-items:flex-start">
-        <a href="${item.gc ? 'gift-cards.html' : 'product.html?id=' + item.id}" style="width:80px;height:96px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#f3f4f6;display:block;text-decoration:none">
+        <a href="${item.gc ? 'product.html?id=gift-card' : 'product.html?id=' + item.id}" style="width:80px;height:96px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#f3f4f6;display:block;text-decoration:none">
           <img src="${item.image || 'images/' + item.id + '.jpg'}" alt="${item.name}"
             style="width:100%;height:100%;object-fit:${item.gc ? 'contain' : 'cover'};object-position:${item.gc ? 'center' : 'top'};display:block"
             onerror="this.style.display='none';this.parentElement.style.background='#e5e7eb'">
@@ -422,7 +422,7 @@
 
   // ── Gift cards (9 Dec 2026): each card is its own line, quantity 1, and carries who it is for ──
   function gcEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function gcLine(item) { return item.gc ? (item.gc.to ? 'To: ' + gcEsc(item.gc.to) : 'Emailed to you') : 'Size: ' + String(item.size).replace(/^2XL/, 'XXL'); }
+  function gcLine(item) { if (!item.gc && item.id === 'gift-card') return 'Emailed to you'; return item.gc ? (item.gc.to ? 'To: ' + gcEsc(item.gc.to) : 'Emailed to you') : 'Size: ' + String(item.size).replace(/^2XL/, 'XXL'); }
   window.REVAI_GC_LINE = gcLine;
 
   // ── Public API ────────────────────────────────────────────────────────────────
