@@ -286,16 +286,16 @@
 
     itemsEl.innerHTML = cart.map((item, idx) => `
       <div style="display:flex;gap:14px;padding:18px 0;border-bottom:1px solid #f3f4f6;align-items:flex-start">
-        <a href="product.html?id=${item.id}" style="width:80px;height:96px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#f3f4f6;display:block;text-decoration:none">
+        <a href="${item.gc ? 'gift-cards.html' : 'product.html?id=' + item.id}" style="width:80px;height:96px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#f3f4f6;display:block;text-decoration:none">
           <img src="${item.image || 'images/' + item.id + '.jpg'}" alt="${item.name}"
-            style="width:100%;height:100%;object-fit:cover;object-position:top;display:block"
+            style="width:100%;height:100%;object-fit:${item.gc ? 'contain' : 'cover'};object-position:${item.gc ? 'center' : 'top'};display:block"
             onerror="this.style.display='none';this.parentElement.style.background='#e5e7eb'">
         </a>
         <div style="flex:1;min-width:0">
           <p style="font-size:14px;font-weight:600;color:#000;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</p>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 8px">Size: ${String(item.size).replace(/^2XL/,'XXL')}</p>
+          <p style="font-size:12px;color:#6b7280;margin:0 0 8px">${gcLine(item)}</p>
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="display:flex;align-items:center;border:1px solid #e5e7eb;border-radius:6px;overflow:hidden">
+            <div style="display:${item.gc ? 'none' : 'flex'};align-items:center;border:1px solid #e5e7eb;border-radius:6px;overflow:hidden">
               <button onclick="window.REVAI_CART.setQty(${idx},-1)" style="width:40px;height:40px;background:none;border:none;cursor:pointer;font-size:15px;color:#374151;display:flex;align-items:center;justify-content:center">−</button>
               <span style="width:28px;text-align:center;font-size:13px;font-weight:500">${item.qty || 1}</span>
               <button onclick="window.REVAI_CART.setQty(${idx},1)" style="width:40px;height:40px;background:none;border:none;cursor:pointer;font-size:15px;color:#374151;display:flex;align-items:center;justify-content:center">+</button>
@@ -393,15 +393,18 @@
     const WOO = window.REVAI_WOO;
     const cart = load();
     const qty = {};
+    const cards = [];
     let unmapped = false;
     cart.forEach(function(item) {
       const p = WOO.variations[item.id];
       const size = String(item.size).replace(/^2XL/, 'XXL');
       const vid = p && p.sizes && p.sizes[size];
-      if (vid) { qty[vid] = (qty[vid] || 0) + (item.qty || 1); } else { unmapped = true; }
+      if (!vid) { unmapped = true; return; }
+      if (item.gc) { cards.push({ v: vid, q: 1, gc: item.gc }); return; }
+      qty[vid] = (qty[vid] || 0) + (item.qty || 1);
     });
-    const items = Object.keys(qty).map(function(v) { return { v: Number(v), q: qty[v] }; });
-    const payload = btoa(JSON.stringify({ items: items }))
+    const items = Object.keys(qty).map(function(v) { return { v: Number(v), q: qty[v] }; }).concat(cards);
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ items: items }))))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const tok = siteToken();
     // Signed in here: the shop signs the same customer in. Signed out here: the shop signs any customer out too.
@@ -519,6 +522,11 @@
     if (!location.pathname.endsWith('/collections.html')) location.href = '/collections.html';
   }
 
+  // ── Gift cards (9 Dec 2026): each card is its own line, quantity 1, and carries who it is for ──
+  function gcEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gcLine(item) { return item.gc ? (item.gc.to ? 'To: ' + gcEsc(item.gc.to) : 'Emailed to you') : 'Size: ' + String(item.size).replace(/^2XL/, 'XXL'); }
+  window.REVAI_GC_LINE = gcLine;
+
   // ── Public API ────────────────────────────────────────────────────────────────
   window.REVAI_CART = {
     saveToAccount: function () { return Promise.all([saveToAccount(), saveWishlist()]); },
@@ -527,8 +535,13 @@
     closeDrawer,
     continueShopping,
 
-    add({ id, name, price, size, image }) {
+    add({ id, name, price, size, image, gc }) {
       const cart = load();
+      if (gc) {
+        cart.push({ id, name, price, size: String(size), key: id + '|' + size + '|' + Date.now() + Math.random().toString(36).slice(2, 6), qty: 1, image: image, gc: { to: gc.to || '', from: gc.from || '', msg: gc.msg || '' } });
+        save(cart); updateBadge(); openDrawer();
+        return;
+      }
       const key = id + '|' + size;
       const existing = cart.find(i => i.key === key);
       if (existing) {
@@ -552,7 +565,7 @@
 
     setQty(idx, delta) {
       const cart = load();
-      if (!cart[idx]) return;
+      if (!cart[idx] || cart[idx].gc) return;
       cart[idx].qty = Math.max(1, (cart[idx].qty || 1) + delta);
       save(cart);
       updateBadge();
