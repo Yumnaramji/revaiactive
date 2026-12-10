@@ -25,6 +25,7 @@
     {label:'Women',              url:'collections.html?gender=women'},
     {label:'Men',                url:'collections.html?gender=men'},
     {label:'Accessories',        url:'collections.html?gender=accessories'},
+    {label:'Sustainability',     url:'sustainability.html'},
     {label:'Fit Guide',          url:'fit-guide.html'},
     {label:'Shipping & Returns', url:'shipping-returns.html'},
   ];
