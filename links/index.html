@@ -15,43 +15,36 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{background:#050505;color:#fff;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  .wrap{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;overflow:hidden}
-  .glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 55%,rgba(255,255,255,.07),transparent 70%);pointer-events:none}
-  .mark{position:absolute;right:-8vmin;top:50%;transform:translateY(-50%);height:118vmin;width:auto;opacity:.05;pointer-events:none;filter:invert(1)}
-  .lock{position:relative;display:flex;align-items:center;gap:14px}
-  .lock img{height:66px;width:auto;filter:invert(1)}
-  .lock span{font-size:42px;font-weight:600;letter-spacing:.32em;margin-right:-.32em}
-  .line{width:1px;height:56px;background:linear-gradient(#fff0,#ffffff55,#fff0);margin:38px 0 34px}
-  .links{position:relative;width:100%;max-width:400px;display:grid;gap:42px}
-  .links a{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0;color:#f2f2f2;text-decoration:none;-webkit-tap-highlight-color:transparent}
-  .links .k{font-size:19px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:#9ca3af;margin-right:-.3em}
-  .links .v{display:inline-flex;align-items:center;gap:12px;font-size:22px;letter-spacing:.05em;border-bottom:1px solid #444;padding-bottom:8px;transition:color .2s,border-color .2s}
-  .links a:hover .v,.links a:active .v{color:#fff;border-color:#888}
-  .links .v svg{width:22px;height:22px;flex:none}
+  body{background:#000;color:#fff;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;padding:48px 24px;overflow:hidden}
+  .mark{position:absolute;right:-8vmin;top:50%;transform:translateY(-50%);height:118vmin;width:auto;opacity:.09;pointer-events:none;filter:invert(1)}
+  .links{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:44px}
+  .links a{display:flex;align-items:center;gap:18px;color:#fff;text-decoration:none;font-size:26px;font-weight:500;letter-spacing:.02em;padding:6px 0;-webkit-tap-highlight-color:transparent}
+  .links a:active{opacity:.7}
+  .ic{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
+  .ic svg{width:38px;height:38px}
+  .ic img{height:38px;width:auto;filter:invert(1)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  @media(max-width:480px){.lock img{height:56px}.lock span{font-size:35px}.links .k{font-size:18px}.links .v{font-size:21px}.mark{right:-30vmin;height:140vmin}}
+  @media(max-width:480px){.mark{right:-30vmin;height:140vmin}}
+  @media(max-width:360px){.links a{font-size:23px;gap:14px}}
 </style>
 </head>
 <body>
   <main class="wrap">
-    <div class="glow"></div>
     <img class="mark" src="/revai-icon.png" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/images/revai-icon.png'">
     <h1 class="sr">REVAÍ</h1>
-    <div class="lock"><img src="/revai-icon.png" alt="" onerror="this.onerror=null;this.src='/images/revai-icon.png'"><span aria-hidden="true">REVAÍ</span></div>
-    <div class="line"></div>
     <nav class="links" aria-label="REVAÍ links">
-      <a href="/" aria-label="REVAÍ website, revaiactive.com"><span class="k">Website</span><span class="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.500c2.400 2.300 3.600 5.100 3.600 8.500s-1.200 6.200-3.600 8.500c-2.400-2.300-3.600-5.100-3.600-8.500s1.200-6.200 3.600-8.500z"/></svg>revaiactive.com</span></a>
-      <a href="https://www.instagram.com/revaiactive/" aria-label="REVAÍ on Instagram, @revaiactive"><span class="k">Instagram</span><span class="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.6"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>@revaiactive</span></a>
+      <a href="https://www.instagram.com/revaiactive/" aria-label="REVAÍ on Instagram, @revaiactive"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></span>@revaiactive</a>
+      <a href="/" aria-label="REVAÍ website, revaiactive.com"><span class="ic"><img src="/revai-icon.png" alt="" onerror="this.onerror=null;this.src='/images/revai-icon.png'"></span>revaiactive.com</a>
     </nav>
   </main>
 <script>
 (function(){
-  var BUILD = '20261117a';
+  var BUILD = '20261210a';
   // Phones (and Instagram / WhatsApp browsers) reopen a saved copy of this page. Ask the site for the current one,
   // refreshing the stored copy; if it is a newer build, reload once. Bump BUILD on every change to this page.
   var fresh = function(){
