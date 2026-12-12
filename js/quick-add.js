@@ -7,7 +7,9 @@
    collection-gym.html, index.html. Needs cart-drawer.js (window.REVAI_CART and
    window.REVAI_CATALOG). The sizes offered are the card's own size pills, which
    stay in the markup but are hidden by each page's CSS.
-   Styles are injected here so the three pages only need the script tag. */
+   Styles are injected here so the three pages only need the script tag.
+   12 Dec 2026: products with Tall sizes in the shop (Flared Leggings) get the product page's
+   Regular / Tall switch above the sizes; a Tall size goes to the bag as "M (Tall)", as from the product page. */
 (function () {
   'use strict';
 
@@ -44,6 +46,13 @@
     '.qa-add{display:block;width:100%;height:50px;margin-top:20px;border:0;border-radius:2px;background:#0a0a0a;color:#fff;',
     'font:600 14px Inter,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.02em;cursor:pointer}',
     '.qa-add:hover{background:#222}',
+    /* Regular / Tall switch (12 Dec 2026), same look as the product page's */
+    '.qa-length{display:flex;border:1px solid #e5e7eb;border-radius:2px;overflow:hidden;width:fit-content}',
+    '.qa-len{height:40px;padding:0 20px;border:0;background:#fff;color:#9ca3af;cursor:pointer;',
+    'font:600 12px Inter,-apple-system,BlinkMacSystemFont,sans-serif;text-transform:uppercase;letter-spacing:.06em;transition:background .15s,color .15s}',
+    '.qa-len+.qa-len{border-left:1px solid #e5e7eb}',
+    '.qa-len:hover{color:#374151}',
+    '.qa-len.sel{background:#0a0a0a;color:#fff}',
     '.qa-more{display:block;margin-top:14px;text-align:center;font-size:13px;color:#6b7280;text-decoration:underline;text-underline-offset:3px}',
     '.qa-more:hover{color:#0a0a0a}'
   ].join('');
@@ -70,13 +79,20 @@
     var colourEl = card.querySelector('.pc-colour, .hp-colour');
     var priceEl = card.querySelector('.pc-row p:last-child, .hp-price');
     var price = cat ? cat.price : Number(String(priceEl ? priceEl.textContent : '').replace(/[^0-9]/g, ''));
+    var sizes = Array.prototype.map.call(pills, function (p) { return p.getAttribute('data-size'); });
+    // Tall lengths: offered when the shop has a "<size> (Tall)" for this product (woo-config.js)
+    var shop = window.REVAI_WOO && window.REVAI_WOO.variations && window.REVAI_WOO.variations[id];
+    var tall = shop ? sizes.map(function (s) { return s + ' (Tall)'; }).filter(function (s) {
+      return Object.prototype.hasOwnProperty.call(shop.sizes, s);
+    }) : [];
     return {
       id: id,
       name: cat ? cat.name : (nameEl ? nameEl.textContent.trim() : id),
       price: price,
       colour: colourEl ? colourEl.textContent.trim() : '',
       image: img ? img.getAttribute('src') : 'images/' + id + '.jpg',
-      sizes: Array.prototype.map.call(pills, function (p) { return p.getAttribute('data-size'); })
+      sizes: sizes,
+      tall: tall
     };
   }
 
@@ -119,20 +135,24 @@
       '<div><p class="qa-name" id="qa-name">' + esc(p.name) + '</p>' +
       (p.colour ? '<p class="qa-colour">' + esc(p.colour) + '</p>' : '') +
       '<p class="qa-price">KES ' + Number(p.price).toLocaleString('en-KE') + '</p></div></div>' +
+      (p.tall.length ? '<p class="qa-label" id="qa-length-label">Length</p>' +
+        '<div class="qa-length" role="group" aria-labelledby="qa-length-label">' +
+        '<button type="button" class="qa-len sel" data-len="regular" aria-pressed="true">Regular</button>' +
+        '<button type="button" class="qa-len" data-len="tall" aria-pressed="false">Tall</button></div>' : '') +
       '<p class="qa-label">Select size</p>' +
-      '<div class="qa-sizes">' + p.sizes.map(function (s) {
-        return '<button type="button" class="qa-size" data-size="' + esc(s) + '" aria-pressed="false">' + esc(s) + '</button>';
-      }).join('') + '</div>' +
+      '<div class="qa-sizes"></div>' +
       '<p class="qa-error" role="alert">Please select a size to continue</p>' +
       '<button type="button" class="qa-add">Add to Bag</button>' +
       '<a class="qa-more" href="product.html?id=' + encodeURIComponent(p.id) + '">View full details</a>';
     panel.querySelector('#qa-close').addEventListener('click', close);
-    Array.prototype.forEach.call(panel.querySelectorAll('.qa-size'), function (b) {
+    sizeButtons(p.sizes);
+    // Regular / Tall: switching length shows that length's sizes, none chosen (as on the product page)
+    Array.prototype.forEach.call(panel.querySelectorAll('.qa-len'), function (b) {
       b.addEventListener('click', function () {
-        Array.prototype.forEach.call(panel.querySelectorAll('.qa-size'), function (x) { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+        Array.prototype.forEach.call(panel.querySelectorAll('.qa-len'), function (x) { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
         b.classList.add('sel'); b.setAttribute('aria-pressed', 'true');
-        current.size = b.getAttribute('data-size');
-        panel.querySelector('.qa-error').style.display = 'none';
+        current.size = null;
+        sizeButtons(b.getAttribute('data-len') === 'tall' ? current.p.tall : current.p.sizes);
         syncStock();
       });
     });
@@ -146,6 +166,23 @@
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     panel.querySelector('#qa-close').focus();
+  }
+
+  // Draws the size buttons for one length. A Tall size reads "M" on the button and "M (Tall)" in the bag.
+  function sizeButtons(list) {
+    var box = panel.querySelector('.qa-sizes');
+    box.innerHTML = list.map(function (s) {
+      return '<button type="button" class="qa-size" data-size="' + esc(s) + '" aria-pressed="false">' + esc(s.replace(/\s*\(Tall\)/, '')) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.qa-size'), function (b) {
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.querySelectorAll('.qa-size'), function (x) { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+        b.classList.add('sel'); b.setAttribute('aria-pressed', 'true');
+        current.size = b.getAttribute('data-size');
+        panel.querySelector('.qa-error').style.display = 'none';
+        syncStock();
+      });
+    });
   }
 
   // Stock (10 Nov 2026): strike the sizes the shop has none of; while one of those is the chosen size,
