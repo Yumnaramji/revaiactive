@@ -27,7 +27,7 @@
   .links a:active{opacity:.7}
   .ic{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
   .ic svg{width:38px;height:38px}
-  .ic img{height:38px;width:auto;filter:invert(1)}
+  .lt{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   @media(max-width:480px){.mark{right:-30vmin;height:140vmin}}
   @media(max-width:360px){.links a{font-size:23px;gap:14px}}
@@ -38,13 +38,13 @@
     <img class="mark" src="/revai-icon.png" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/images/revai-icon.png'">
     <h1 class="sr">REVAÍ</h1>
     <nav class="links" aria-label="REVAÍ links">
-      <a href="https://www.instagram.com/revaiactive/" aria-label="REVAÍ on Instagram, @revaiactive"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></span>@revaiactive</a>
-      <a href="/" aria-label="REVAÍ website, revaiactive.com"><span class="ic"><img src="/revai-icon.png" alt="" onerror="this.onerror=null;this.src='/images/revai-icon.png'"></span>revaiactive.com</a>
+      <a href="https://www.instagram.com/revaiactive/" aria-label="REVAÍ on Instagram, @revaiactive"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="lt">@revaiactive</span></a>
+      <a href="/" aria-label="REVAÍ website, revaiactive.com"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="lt">revaiactive.com</span></a>
     </nav>
   </main>
 <script>
 (function(){
-  var BUILD = '20261210a';
+  var BUILD = '20261216a';
   // Phones (and Instagram / WhatsApp browsers) reopen a saved copy of this page. Ask the site for the current one,
   // refreshing the stored copy; if it is a newer build, reload once. Bump BUILD on every change to this page.
   var fresh = function(){
